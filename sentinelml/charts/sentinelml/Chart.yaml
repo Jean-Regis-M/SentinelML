@@ -1,0 +1,9 @@
+apiVersion: v2
+name: sentinelml
+description: A Helm chart for deploying SentinelML eBPF-based AI Workload Anomaly Detector.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: SentinelML Core Architects
+    email: maintainers@sentinelml.io

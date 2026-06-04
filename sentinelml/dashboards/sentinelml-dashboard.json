@@ -1,0 +1,95 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "title": "Active Critical Threat Incidents",
+      "type": "stat",
+      "datasource": "prometheus",
+      "targets": [
+        {
+          "expr": "sentinelml_alerts_active{severity=\"Critical\"}",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "value_and_title"
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "id": 2,
+      "title": "Kernel Telemetry Capture Rate (eps)",
+      "type": "gauge",
+      "datasource": "prometheus",
+      "targets": [
+        {
+          "expr": "rate(sentinelml_ebpf_events_total[1m])",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "id": 3,
+      "title": "Intercepted System Action breakdown",
+      "type": "timeseries",
+      "datasource": "prometheus",
+      "targets": [
+        {
+          "expr": "sum(rate(sentinelml_ebpf_events_total[1m])) by (probe)",
+          "legendFormat": "{{probe}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 36,
+  "style": "dark",
+  "tags": ["ebpf", "sentinelml", "security", "cuda"],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "title": "SentinelML eBPF Workload Observability"
+}

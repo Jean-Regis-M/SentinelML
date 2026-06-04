@@ -1,0 +1,47 @@
+name: SentinelML Integration CI
+
+on:
+  push:
+    branches: [ "main", "dev" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    # Install Clang and Kernel Headers for eBPF probes compilation check
+    - name: Install Tracing Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y clang llvm libbpf-dev linux-headers-generic
+
+    # Let's verify that the eBPF bytecode compiles cleanly
+    - name: Compile core eBPF programs
+      run: |
+        cd sentinelml/ebpf || cd ebpf
+        make all
+
+    # Rust checks
+    - name: Install Rust Toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        components: rustfmt, clippy
+
+    - name: Check Rust Formatting code style
+      run: |
+        cd sentinelml/daemon || cd daemon || true
+        cargo fmt --all -- --check
+
+    - name: Run Cargo Linting & Clippy audits
+      run: |
+        cd sentinelml/daemon || cd daemon || true
+        cargo clippy -- -D warnings
+
+    # Execute unit tests of the telemetry pipeline normalizer engine
+    - name: Run userspace tests pool
+      run: |
+        cd sentinelml/daemon || cd daemon || true
+        cargo test --verbose

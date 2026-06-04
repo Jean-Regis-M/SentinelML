@@ -1,0 +1,29 @@
+# Default rules loaded by SentinelML production clusters
+rules:
+  - id: rule-01-model-theft
+    name: Model Weights Retrieval Safeguard
+    description: Prevent non-ML group readers from reading compiled weight matrices
+    scope:
+      pattern: "/opt/ml/models/.*\\.safetensors$"
+    action: Block
+    alert: true
+    severity: Critical
+    allowed_uids: [10001, 10002]
+
+  - id: rule-02-gpu-miner
+    name: CUDA Kernel Execution Isolation
+    description: Block modification of sensitive GPU hardware modes matching hashes
+    scope:
+      ioctl_match: "0x2412"
+    action: KillProcess
+    alert: true
+    severity: Critical
+
+  - id: rule-03-ml-exfiltration
+    name: Model Exfiltration Egress Interceptor
+    description: Flag large network requests mapping outbound payloads directly from model training pods
+    scope:
+      outbound_threshold_mb: 500
+      disallowed_destinations: ["45.0.0.0/8", "185.0.0.0/8"]
+    action: AlertAndLog
+    severity: High

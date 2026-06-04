@@ -1,0 +1,72 @@
+# SentinelML Helm Values Configuration Configuration
+# Fully tuned for secure deployments in production Kubernetes training environments
+# © 2026 SentinelML Authors
+
+replicaCount: 1
+
+image:
+  repository: sentinelml/sentinel-daemon
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "1.0.0"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# SentinelML runs as a privileged DaemonSet to attach probes to host kernels
+daemonset:
+  updateStrategy:
+    type: RollingUpdate
+  
+  securityContext:
+    privileged: true
+    capabilities:
+      add:
+        - SYS_ADMIN
+        - SYS_PTRACE
+        - SYS_CHROOT
+        - DAC_READ_SEARCH # Required for kernel-side open checks bypass
+        - NET_ADMIN
+        - SYS_RAWIO # Required for NVIDIA physical registers trace
+    readOnlyRootFilesystem: false
+    runAsNonRoot: false
+    runAsUser: 0
+
+# Daemon runtime dynamic configuration paths
+config:
+  riskThreshold: 0.75
+  ruleConfigPath: "/etc/sentinelml/rules.yaml"
+  bpfBytecodePath: "/usr/lib/sentinelml/sentinel_bpf.bpf.o"
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector:
+  # Often scheduled dedicated to GPU / machine learning nodes
+  # instance-type: gpu-node
+  kubernetes.io/os: linux
+
+tolerations:
+  - operator: Exists
+    effect: NoSchedule
+
+service:
+  type: ClusterIP
+  port: 3000
+
+prometheus:
+  enabled: true
+  path: /metrics
+  port: 3000
+  interval: 15s
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "sentinelml-service-account"

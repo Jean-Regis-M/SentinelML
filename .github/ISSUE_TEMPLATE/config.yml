@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Community Discussions
+    url: https://github.com/Jean-Regis-M/SentinelML/discussions
+    about: Ask questions, share ideas, and showcase integrations with the community.
+  - name: 🔒 Coordinated Vulnerability Report
+    url: mailto:security@sentinelml.io
+    about: Submit a security vulnerability report privately to our response group.

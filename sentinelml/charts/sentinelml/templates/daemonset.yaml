@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: {{ include "sentinelml.fullname" . }}
+  labels:
+    {{- include "sentinelml.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "sentinelml.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "sentinelml.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ include "sentinelml.serviceAccountName" . }}
+      hostNetwork: true
+      hostPID: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.daemonset.securityContext | nindent 12 }}
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            - name: RISK_THRESHOLD
+              value: "{{ .Values.config.riskThreshold }}"
+          ports:
+            - name: metrics
+              containerPort: 3000
+              hostPort: 3000
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: sys-fs-cgroup
+              mountPath: /sys/fs/cgroup
+              readOnly: true
+            - name: sys-kernel-debug
+              mountPath: /sys/kernel/debug
+              readOnly: false
+            - name: modules-dir
+              mountPath: /lib/modules
+              readOnly: true
+            - name: host-usr-src
+              mountPath: /usr/src
+              readOnly: true
+            - name: config-volume
+              mountPath: /etc/sentinelml
+      volumes:
+        - name: sys-fs-cgroup
+          hostPath:
+            path: /sys/fs/cgroup
+        - name: sys-kernel-debug
+          hostPath:
+            path: /sys/kernel/debug
+        - name: modules-dir
+          hostPath:
+            path: /lib/modules
+        - name: host-usr-src
+          hostPath:
+            path: /usr/src
+        - name: config-volume
+          configMap:
+            name: {{ include "sentinelml.fullname" . }}-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "sentinelml.fullname" . }}-config
+data:
+  rules.yaml: |
+{{ .Files.Get "files/rules.yaml" | nindent 4 }}
